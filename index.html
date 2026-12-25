@@ -11,18 +11,24 @@ color: #70ed90;
 font-family: Arial, sans-serif;
 padding: 20px;
 }
+pre {white-space: pre-wrap; overflow-wrap: anywhere;}
 </style>
 </head>
 <body>
 <h1>LyricLens G2</h1>
-<p>Version 0.2</p>
-<p id="status">Connecting...</p>
+<p>Version 0.3</p>
+<p id="status">Connecting to glasses...</p>
+<p id="music">Waiting for music service...</p>
+<pre id="data"></pre>
 <script type="module">
 const status = document.getElementById("status");
+const music = document.getElementById("music");
+const data = document.getElementById("data");
 try {
 const sdk = await import("https://esm.sh/@evenrealities/even_hub_sdk@0.0.16");
 const bridge = await sdk.waitForEvenAppBridge();
-const page = {
+const result = await bridge.createStartUpPageContainer(
+new sdk.CreateStartUpPageContainer({
 containerTotalNum: 1,
 textObject: [new sdk.TextContainerProperty({
 xPosition: 0,
@@ -34,22 +40,31 @@ borderColor: 5,
 paddingLength: 4,
 containerID: 1,
 containerName: "main",
-content: "LyricLens G2\n\nHello from G2!\n\nDisplay test v0.2",
+content: "LyricLens G2\n\nMusic connection test\nVersion 0.3",
 isEventCapture: 1
 })]
-};
-const result = await bridge.createStartUpPageContainer(
-new sdk.CreateStartUpPageContainer(page)
-);
-status.textContent = "Startup result: " + result;
-if (result === 1) {
-const rebuilt = await bridge.rebuildPageContainer(
-new sdk.RebuildPageContainer(page)
-);
-status.textContent += " | Rebuild: " + rebuilt;
-}
+}));
+status.textContent = "Glasses startup: " + result;
 } catch(error) {
-status.textContent = "Error: " + error.message;
+status.textContent = "Glasses error: " + error.message;
+}
+try {
+const ws = new WebSocket("ws://127.0.0.1:5288");
+music.textContent = "Connecting to music service...";
+ws.onopen = () => {
+music.textContent = "Music service connected!";
+};
+ws.onmessage = event => {
+data.textContent = String(event.data).slice(0,4000);
+};
+ws.onerror = () => {
+music.textContent = "WebSocket connection error";
+};
+ws.onclose = event => {
+music.textContent += " | Closed: " + event.code;
+};
+} catch(error) {
+music.textContent = "Music error: " + error.message;
 }
 </script>
 </body>
