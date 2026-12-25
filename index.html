@@ -4,34 +4,52 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LyricLens G2</title>
+<style>
+body {
+background: #151515;
+color: #70ed90;
+font-family: Arial, sans-serif;
+padding: 20px;
+}
+</style>
 </head>
 <body>
 <h1>LyricLens G2</h1>
+<p>Version 0.2</p>
 <p id="status">Connecting...</p>
 <script type="module">
 const status = document.getElementById("status");
 try {
- const sdk = await import("https://esm.sh/@evenrealities/even_hub_sdk@0.0.16");
- const bridge = await sdk.waitForEvenAppBridge();
- const result = await bridge.createStartUpPageContainer(
- new sdk.CreateStartUpPageContainer({
- containerTotalNum: 1,
- textObject: [new sdk.TextContainerProperty({
- xPosition: 0,
- yPosition: 0,
- width: 576,
- height: 288,
- borderWidth: 0,
- paddingLength: 8,
- containerID: 1,
- containerName: "main",
- content: "LyricLens G2\n\nConnection test\n\nYouTube Music - Coming soon",
- isEventCapture: 1
- })]
- }));
- status.textContent = "Connection result: " + result;
+const sdk = await import("https://esm.sh/@evenrealities/even_hub_sdk@0.0.16");
+const bridge = await sdk.waitForEvenAppBridge();
+const page = {
+containerTotalNum: 1,
+textObject: [new sdk.TextContainerProperty({
+xPosition: 0,
+yPosition: 0,
+width: 576,
+height: 288,
+borderWidth: 0,
+borderColor: 5,
+paddingLength: 4,
+containerID: 1,
+containerName: "main",
+content: "LyricLens G2\n\nHello from G2!\n\nDisplay test v0.2",
+isEventCapture: 1
+})]
+};
+const result = await bridge.createStartUpPageContainer(
+new sdk.CreateStartUpPageContainer(page)
+);
+status.textContent = "Startup result: " + result;
+if (result === 1) {
+const rebuilt = await bridge.rebuildPageContainer(
+new sdk.RebuildPageContainer(page)
+);
+status.textContent += " | Rebuild: " + rebuilt;
+}
 } catch(error) {
- status.textContent = "Error: " + error.message;
+status.textContent = "Error: " + error.message;
 }
 </script>
 </body>
