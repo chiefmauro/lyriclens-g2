@@ -1,0 +1,20 @@
+{
+  "package_id": "com.chiefmauro.lyriclensg2",
+  "edition": "202601",
+  "name": "LyricLens G2",
+  "version": "0.4.0",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "network",
+      "desc": "Connect to the local music companion and SDK.",
+      "whitelist": [
+        "https://esm.sh",
+        "http://127.0.0.1:5288",
+        "ws://127.0.0.1:5288"
+      ]
+    }
+  ],
+  "supported_languages": ["en"]
+}
